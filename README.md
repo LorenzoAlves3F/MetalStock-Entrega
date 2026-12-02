@@ -9,6 +9,15 @@ Sistema de controle de estoque de uma empresa metalúrgica fictícia, com interf
 
 Requisito: **JDK 21**. Maven é baixado pelo Wrapper; a primeira execução precisa de internet. Nenhum banco externo é necessário.
 
+Para baixar o projeto com Git:
+
+```powershell
+git clone https://github.com/LorenzoAlves3F/MetalStock-Entrega.git
+cd MetalStock-Entrega
+```
+
+Se baixar pelo botão **Code → Download ZIP**, extraia os arquivos e abra um terminal na pasta que contém `pom.xml`.
+
 Com Java 21 configurado no `PATH` ou em `JAVA_HOME`, abra o PowerShell na raiz do projeto:
 
 ```powershell
@@ -16,6 +25,8 @@ java -version
 .\mvnw.cmd clean package
 java -jar target/metalstock-0.0.1-SNAPSHOT.jar
 ```
+
+Depois que a aplicação iniciar, abra **http://localhost:8080/** para usar a interface. O perfil padrão começa sem registros; para experimentar com dados cadastrados, utilize o perfil `demo` abaixo.
 
 Com JDK 21 já configurado, também é possível iniciar com `.\mvnw.cmd spring-boot:run`. No Linux/macOS: `sh ./mvnw clean package`, seguido do mesmo comando `java -jar`. No VS Code, selecione o JDK 21 em **Java: Configure Java Runtime**. Java 8 não atende ao projeto.
 
@@ -60,6 +71,8 @@ A interface é servida pelo próprio Spring Boot, sem instalar Node.js e sem dep
 
 Os formulários exibem mensagens retornadas pela API e preservam os dados quando ocorre um erro. As operações de exclusão e cancelamento pedem confirmação. A interface se adapta a celulares e permite navegação por teclado.
 
+As listagens da interface exibem dez registros por página. Use **Anterior** e **Próxima** para navegar. O botão **Atualizar dados**, no cabeçalho, recarrega também cadastros e históricos alterados por outro cliente da API.
+
 ## Alertas automáticos
 
 O servidor consulta o saldo real dos materiais a cada chamada de `/api/alertas/estoque`. Um material não inativo gera alerta quando `quantidadeEstoque < estoqueMinimo`: saldo zero é classificado como `CRITICO`; os demais casos, como `ATENCAO`. Materiais em inspeção também podem precisar de reposição. Materiais inativos ficam fora dos alertas.
@@ -67,6 +80,14 @@ O servidor consulta o saldo real dos materiais a cada chamada de `/api/alertas/e
 A interface verifica os alertas a cada 15 segundos e depois de alterações realizadas por ela. O contador do menu, o sino e o painel refletem os resultados. Uma condição nova ou uma mudança de saldo/mínimo gera um aviso; consultas repetidas sem alterações não repetem a notificação. Ao repor o saldo até o mínimo, o alerta é removido automaticamente. Cancelamentos e alterações do estoque mínimo também são considerados.
 
 Na página de alertas, **Ativar notificações** solicita permissão para avisos do navegador. A permissão é opcional: os alertas dentro da aplicação continuam funcionando sem ela. Esses avisos dependem da aplicação aberta no navegador; não há envio de e-mail ou monitoramento com o navegador fechado. Navegadores podem reduzir a frequência dos temporizadores em segundo plano.
+
+### Experimentar os alertas com o perfil demo
+
+1. Inicie a aplicação com `--spring.profiles.active=demo` e abra **Alertas**.
+2. Confira o material **Parafuso sextavado M8**: saldo de 200 unidades e mínimo de 250.
+3. Clique em **Registrar entrada**, selecione **Bruno Souza**, informe 50 unidades e confirme. O saldo chega a 250 e o alerta desaparece.
+4. Em **Movimentações**, registre uma **Saída** de uma unidade do mesmo material. O saldo fica em 249 e o alerta volta a aparecer.
+5. Para receber avisos do navegador em novas alterações, clique em **Ativar notificações** na página de alertas e permita as notificações. A aplicação deve permanecer aberta.
 
 ## Modelo e arquitetura
 
@@ -137,7 +158,7 @@ Todas as rotas abaixo têm prefixo `/api`. Listagens sem resultado retornam `200
 
 ### Paginação
 
-As listagens de materiais, funcionários e movimentações, a busca textual e os dois históricos são paginados no banco. Use `?pagina=0&tamanho=20`: página começa em zero, tamanho padrão 20 e máximo 100. Parâmetros inválidos retornam 400. A ordenação é por ID crescente.
+As listagens de materiais, funcionários e movimentações, a busca textual, os dois históricos e os alertas são paginados no banco. Use `?pagina=0&tamanho=20`: página começa em zero, tamanho padrão 20 e máximo 100. Parâmetros inválidos retornam 400. As listagens e os históricos são ordenados por ID crescente; os alertas priorizam o menor saldo, com desempate por ID.
 
 O corpo permanece um array de DTOs. Os cabeçalhos `X-Pagina`, `X-Tamanho`, `X-Total-Registros` e `X-Total-Paginas` permitem navegar pelos resultados. Uma página além do fim retorna `[]`, preservando os totais. Exemplo: `/api/materiais?pagina=1&tamanho=10`. Todos os registros podem ser consultados navegando pelas páginas.
 
@@ -217,6 +238,12 @@ Opcionalmente, com Node.js/npm, execute a mesma coleção pelo Newman:
 
 ```powershell
 npx --yes newman@6.2.1 run postman/MetalStock_API.postman_collection.json
+```
+
+Se alterar a porta ou o prefixo, informe a base correspondente:
+
+```powershell
+npx --yes newman@6.2.1 run postman/MetalStock_API.postman_collection.json --env-var "baseUrl=http://localhost:9090/metalstock"
 ```
 
 Testes Java e build:
