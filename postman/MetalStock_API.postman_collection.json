@@ -1,0 +1,1454 @@
+{
+  "info": {
+    "name": "MetalStock API — entrega",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Lorenzo e Carlos. Execute em ordem no Collection Runner, com a API local iniciada e limite padrão de R$ 5.000. Cada execução usa cadastros próprios e preserva o histórico gerado. Funciona com ou sem perfil demo."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Cadastros",
+      "item": [
+        {
+          "name": "Criar material",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"POSTMAN-{{execucao}}\",\n  \"nome\": \"Chapa de aco Postman\",\n  \"descricao\": \"Material da colecao de testes\",\n  \"categoria\": \"MATERIA_PRIMA\",\n  \"unidadeMedida\": \"QUILOGRAMA\",\n  \"estoqueMinimo\": 10,\n  \"localizacao\": \"Galpao A\",\n  \"custoUnitario\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('execucao', Date.now().toString() + '-' + Math.floor(Math.random() * 1000000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Criar material — verificacao 1', function () { pm.expect(pm.response.json().quantidadeEstoque).to.eql(0); });",
+                  "pm.test('Criar material — verificacao 2', function () { pm.expect(pm.response.headers.get('Location')).to.include('/api/materiais/'); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('materialId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar funcionario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Postman\",\n  \"email\": \"ana-{{execucao}}@exemplo.com\",\n  \"matricula\": \"PM-{{execucao}}\",\n  \"setor\": \"Producao\",\n  \"cargo\": \"Operadora\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Criar funcionario — verificacao 1', function () { pm.expect(pm.response.json().dataCadastro).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('funcionarioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar codigo duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"POSTMAN-{{execucao}}\",\n  \"nome\": \"Chapa de aco Postman\",\n  \"descricao\": \"Material da colecao de testes\",\n  \"categoria\": \"MATERIA_PRIMA\",\n  \"unidadeMedida\": \"QUILOGRAMA\",\n  \"estoqueMinimo\": 10,\n  \"localizacao\": \"Galpao A\",\n  \"custoUnitario\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar email duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Postman\",\n  \"email\": \"ana-{{execucao}}@exemplo.com\",\n  \"matricula\": \"PM-{{execucao}}\",\n  \"setor\": \"Producao\",\n  \"cargo\": \"Operadora\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar por nome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/busca?nome=Chapa",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Buscar por nome — verificacao 1', function () { pm.expect(pm.response.json().some(m => m.id === Number(pm.collectionVariables.get('materialId')))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar funcionario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar material",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"POSTMAN-{{execucao}}\",\n  \"nome\": \"Chapa revisada Postman\",\n  \"descricao\": \"Material da colecao de testes\",\n  \"categoria\": \"MATERIA_PRIMA\",\n  \"unidadeMedida\": \"QUILOGRAMA\",\n  \"estoqueMinimo\": 10,\n  \"localizacao\": \"Galpao A\",\n  \"custoUnitario\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Atualizar material — verificacao 1', function () { pm.expect(pm.response.json().quantidadeEstoque).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar funcionario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Postman\",\n  \"email\": \"ana-{{execucao}}@exemplo.com\",\n  \"matricula\": \"PM-{{execucao}}\",\n  \"setor\": \"Producao\",\n  \"cargo\": \"Supervisora\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Movimentacoes e RN1–RN3",
+      "item": [
+        {
+          "name": "Registrar entrada de 1000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"ENTRADA\",\"quantidade\":1000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Registrar entrada de 1000 — verificacao 1', function () { pm.expect(pm.response.json().valorTotal).to.eql(12500); });",
+                  "pm.test('Registrar entrada de 1000 — verificacao 2', function () { pm.expect(pm.response.json().saldoAposMovimentacao).to.eql(1000); });",
+                  "pm.test('Registrar entrada de 1000 — verificacao 3', function () { pm.expect(pm.response.json().dataMovimentacao).to.match(/Z$/); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('entradaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar saida de 20",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"SAIDA\",\"quantidade\":20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Registrar saida de 20 — verificacao 1', function () { pm.expect(pm.response.json().valorTotal).to.eql(250); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('saidaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RN1 — Recusar estoque insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"SAIDA\",\"quantidade\":1001}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RN2 — Recusar saida acima de 5000 reais",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"SAIDA\",\"quantidade\":401}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RN3 — Recusar data enviada no JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"ENTRADA\",\"quantidade\":1,\"dataMovimentacao\":\"2020-01-01T00:00:00Z\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar quantidade zero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"ENTRADA\",\"quantidade\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar enum invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"INVALIDO\",\"quantidade\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conferir saldo apos rejeicoes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Conferir saldo apos rejeicoes — verificacao 1', function () { pm.expect(pm.response.json().quantidadeEstoque).to.eql(980); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar todas as movimentacoes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar entrada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/{{entradaId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Consultar entrada — verificacao 1', function () { pm.expect(pm.response.json().status).to.eql('EFETIVADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historico do material",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}/movimentacoes",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Historico do material — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historico do funcionario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}/movimentacoes",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Historico do funcionario — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — RN4 e funcionario ativo",
+      "item": [
+        {
+          "name": "Colocar material em inspecao",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}/status",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_INSPECAO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RN4 — Bloquear retirada em inspecao",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"SAIDA\",\"quantidade\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Permitir devolucao em inspecao",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"DEVOLUCAO\",\"quantidade\":5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar material",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}/status",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RN4 — Bloquear entrada em material inativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"ENTRADA\",\"quantidade\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar material",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}/status",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DISPONIVEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar funcionario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}/status",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear funcionario inativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"ENTRADA\",\"quantidade\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar funcionario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}/status",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Estornos e integridade",
+      "item": [
+        {
+          "name": "Recusar cancelamento de entrada consumida",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/{{entradaId}}/cancelamento",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar saida",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/{{saidaId}}/cancelamento",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Cancelar saida — verificacao 1', function () { pm.expect(pm.response.json().status).to.eql('CANCELADA'); });",
+                  "pm.test('Cancelar saida — verificacao 2', function () { pm.expect(pm.response.json().saldoAposMovimentacao).to.eql(980); });",
+                  "pm.test('Cancelar saida — verificacao 3', function () { pm.expect(pm.response.json().dataCancelamento).to.match(/Z$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar segundo cancelamento",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/{{saidaId}}/cancelamento",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar entrada apos recompor saldo",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/{{entradaId}}/cancelamento",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar ajuste de entrada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"AJUSTE_ENTRADA\",\"quantidade\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar ajuste de saida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/movimentacoes",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\":{{materialId}},\"funcionarioId\":{{funcionarioId}},\"tipo\":\"AJUSTE_SAIDA\",\"quantidade\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conferir saldo final",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Conferir saldo final — verificacao 1', function () { pm.expect(pm.response.json().quantidadeEstoque).to.eql(6); });",
+                  "pm.test('Conferir saldo final — verificacao 2', function () { pm.expect(pm.response.json().estoqueAbaixoMinimo).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear exclusao de material com historico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear exclusao de funcionario com historico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioId}}",
+            "description": "Esperado: HTTP 409. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recurso inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/9223372036854775807",
+            "description": "Esperado: HTTP 404. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Recurso inexistente — verificacao 1', function () { pm.expect(pm.response.json().status).to.eql(404); });",
+                  "pm.test('Recurso inexistente — verificacao 2', function () { pm.expect(pm.response.json()).to.not.have.property('trace'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes/0",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Exclusao sem historico",
+      "item": [
+        {
+          "name": "Criar material descartavel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/materiais",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TMP-{{execucao}}\",\n  \"nome\": \"Chapa de aco Postman\",\n  \"descricao\": \"Material da colecao de testes\",\n  \"categoria\": \"MATERIA_PRIMA\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"estoqueMinimo\": 10,\n  \"localizacao\": \"Galpao A\",\n  \"custoUnitario\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('materialTemporarioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historico vazio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialTemporarioId}}/movimentacoes",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Historico vazio — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir material sem historico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialTemporarioId}}",
+            "description": "Esperado: HTTP 204. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar material excluido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialTemporarioId}}",
+            "description": "Esperado: HTTP 404. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar funcionario descartavel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/funcionarios",
+            "description": "Esperado: HTTP 201. Execute a colecao na ordem pelo Collection Runner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Postman\",\n  \"email\": \"tmp-{{execucao}}@exemplo.com\",\n  \"matricula\": \"TMP-{{execucao}}\",\n  \"setor\": \"Producao\",\n  \"cargo\": \"Operadora\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('funcionarioTemporarioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir funcionario sem historico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioTemporarioId}}",
+            "description": "Esperado: HTTP 204. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar funcionario excluido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/funcionarios/{{funcionarioTemporarioId}}",
+            "description": "Esperado: HTTP 404. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 — Paginacao",
+      "item": [
+        {
+          "name": "Paginar materiais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais?pagina=0&tamanho=1",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginar materiais — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(1); });",
+                  "pm.test('Paginar materiais — verificacao 2', function () { pm.expect(pm.response.headers.get('X-Pagina')).to.eql('0'); });",
+                  "pm.test('Paginar materiais — verificacao 3', function () { pm.expect(pm.response.headers.get('X-Tamanho')).to.eql('1'); });",
+                  "pm.test('Paginar materiais — verificacao 4', function () { pm.expect(Number(pm.response.headers.get('X-Total-Registros'))).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paginar historico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/materiais/{{materialId}}/movimentacoes?pagina=1&tamanho=2",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginar historico — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(2); });",
+                  "pm.test('Paginar historico — verificacao 2', function () { pm.expect(pm.response.headers.get('X-Total-Registros')).to.eql('5'); });",
+                  "pm.test('Paginar historico — verificacao 3', function () { pm.expect(pm.response.headers.get('X-Pagina')).to.eql('1'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar pagina excessiva em tamanho",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movimentacoes?tamanho=101",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Recusar pagina excessiva em tamanho — verificacao 1', function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
