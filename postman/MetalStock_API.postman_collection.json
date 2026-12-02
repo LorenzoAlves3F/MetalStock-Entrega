@@ -1449,6 +1449,78 @@
           ]
         }
       ]
+    },
+    {
+      "name": "07 — Painel e alertas",
+      "item": [
+        {
+          "name": "Consultar indicadores do painel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/painel",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Consultar indicadores do painel — verificacao 1', function () { pm.expect(pm.response.json().materiais).to.be.a('number'); });",
+                  "pm.test('Consultar indicadores do painel — verificacao 2', function () { pm.expect(pm.response.json().alertasEstoque).to.be.at.least(1); });",
+                  "pm.test('Consultar indicadores do painel — verificacao 3', function () { pm.expect(pm.response.json().atualizadoEm).to.match(/Z$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar alerta automatico de estoque",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/alertas/estoque?tamanho=1",
+            "description": "Esperado: HTTP 200. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Consultar alerta automatico de estoque — verificacao 1', function () { pm.expect(pm.response.json().length).to.eql(1); });",
+                  "pm.test('Consultar alerta automatico de estoque — verificacao 2', function () { pm.expect(pm.response.json()[0].quantidadeEstoque).to.be.below(pm.response.json()[0].estoqueMinimo); });",
+                  "pm.test('Consultar alerta automatico de estoque — verificacao 3', function () { pm.expect(Number(pm.response.headers.get('X-Total-Registros'))).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar tamanho invalido nos alertas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/alertas/estoque?tamanho=101",
+            "description": "Esperado: HTTP 400. Execute a colecao na ordem pelo Collection Runner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Recusar tamanho invalido nos alertas — verificacao 1', function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

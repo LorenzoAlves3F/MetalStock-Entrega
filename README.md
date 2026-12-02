@@ -1,6 +1,6 @@
-# MetalStock API
+# MetalStock
 
-API RESTful para controlar o estoque de uma empresa metalúrgica fictícia, com materiais, funcionários responsáveis e movimentações.
+Sistema de controle de estoque de uma empresa metalúrgica fictícia, com interface web, API RESTful, materiais, funcionários responsáveis, movimentações e alertas automáticos de reposição.
 
 **Integrantes:** Lorenzo e Carlos.
 **Repositório:** [MetalStock-Entrega](https://github.com/LorenzoAlves3F/MetalStock-Entrega)
@@ -25,7 +25,7 @@ Para iniciar **com exemplos prontos**, use:
 java -jar target/metalstock-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo
 ```
 
-O perfil `demo` carrega três materiais, dois funcionários e quatro movimentações, usando os services. Os saldos iniciais resultantes são: chapa 230 kg, parafusos 200 unidades e tubo 30 m (em inspeção). O carregamento só ocorre se as duas bases estiverem vazias; uma nova chamada não duplica os dados. O perfil padrão começa vazio.
+O perfil `demo` carrega três materiais, dois funcionários e quatro movimentações, usando os services. Os saldos iniciais resultantes são: chapa 230 kg, parafusos 200 unidades e tubo 30 m (em inspeção). Os parafusos têm mínimo de 250 unidades para demonstrar o alerta de reposição. O carregamento só ocorre se as duas bases estiverem vazias; uma nova chamada não duplica os dados. O perfil padrão começa vazio.
 
 A aplicação escuta em `127.0.0.1:8080`. Encerre com `Ctrl+C`. O H2 é **em memória**: os dados são perdidos quando o processo termina.
 
@@ -41,11 +41,32 @@ Nesse exemplo, a base da API é `http://localhost:9090/metalstock`; Swagger fica
 
 | Recurso | Endereço |
 |---|---|
+| Interface web | http://localhost:8080/ |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | OpenAPI JSON | http://localhost:8080/v3/api-docs |
 | Console H2 | http://localhost:8080/h2-console |
 
-No H2: driver `org.h2.Driver`, URL `jdbc:h2:mem:metalstock`, usuário `sa`, senha vazia. A raiz `/` não tem página; os recursos são acessados em `/api`.
+No H2: driver `org.h2.Driver`, URL `jdbc:h2:mem:metalstock`, usuário `sa`, senha vazia. A raiz `/` abre a interface; os recursos da API são acessados em `/api`.
+
+## Interface web
+
+A interface é servida pelo próprio Spring Boot, sem instalar Node.js e sem dependências de CDN. Os arquivos HTML, CSS, JavaScript e SVG estão em `src/main/resources/static`. Para acessá-la, inicie a aplicação e abra o endereço da raiz no navegador. Com um prefixo configurado, use a raiz desse prefixo, por exemplo `http://localhost:9090/metalstock/`.
+
+- **Visão geral:** quantidade de materiais, valor atual do estoque, movimentações efetivadas, funcionários ativos, itens em inspeção e operações recentes.
+- **Materiais:** cadastro, edição, busca por nome, paginação, alteração de situação, exclusão permitida e acesso ao histórico.
+- **Funcionários:** cadastro, edição, paginação, ativação, inativação, exclusão permitida e acesso ao histórico.
+- **Movimentações:** cinco tipos de operação, seleção de responsável, estimativa de valores e saldo, filtros por material ou funcionário e cancelamento com confirmação.
+- **Alertas:** materiais abaixo do mínimo, gravidade, quantidade necessária para reposição e atalho para registrar uma entrada.
+
+Os formulários exibem mensagens retornadas pela API e preservam os dados quando ocorre um erro. As operações de exclusão e cancelamento pedem confirmação. A interface se adapta a celulares e permite navegação por teclado.
+
+## Alertas automáticos
+
+O servidor consulta o saldo real dos materiais a cada chamada de `/api/alertas/estoque`. Um material não inativo gera alerta quando `quantidadeEstoque < estoqueMinimo`: saldo zero é classificado como `CRITICO`; os demais casos, como `ATENCAO`. Materiais em inspeção também podem precisar de reposição. Materiais inativos ficam fora dos alertas.
+
+A interface verifica os alertas a cada 15 segundos e depois de alterações realizadas por ela. O contador do menu, o sino e o painel refletem os resultados. Uma condição nova ou uma mudança de saldo/mínimo gera um aviso; consultas repetidas sem alterações não repetem a notificação. Ao repor o saldo até o mínimo, o alerta é removido automaticamente. Cancelamentos e alterações do estoque mínimo também são considerados.
+
+Na página de alertas, **Ativar notificações** solicita permissão para avisos do navegador. A permissão é opcional: os alertas dentro da aplicação continuam funcionando sem ela. Esses avisos dependem da aplicação aberta no navegador; não há envio de e-mail ou monitoramento com o navegador fechado. Navegadores podem reduzir a frequência dos temporizadores em segundo plano.
 
 ## Modelo e arquitetura
 
@@ -75,7 +96,7 @@ src/main/java/br/com/metalstock/
 
 Controllers delegam aos services. Requisições e respostas usam somente DTOs, com `@Valid`, `@NotBlank`, `@Email` e demais restrições. O `TratadorGlobalErros` usa `@RestControllerAdvice`. `findByNomeContainingIgnoreCase` implementa a busca textual exigida.
 
-Tecnologias: Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Data JPA/Hibernate, Validation, H2, DevTools, springdoc 3.2.0, Maven Wrapper e JUnit. Não há frontend nem autenticação; o funcionário responsável é declarado por ID na requisição.
+Tecnologias: Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Data JPA/Hibernate, Validation, H2, DevTools, springdoc 3.2.0, Maven Wrapper, JUnit, HTML, CSS e JavaScript. Não há autenticação; o funcionário responsável é selecionado na interface e declarado por ID na requisição.
 
 ## Quatro regras de negócio
 
@@ -141,6 +162,8 @@ O corpo permanece um array de DTOs. Os cabeçalhos `X-Pagina`, `X-Tamanho`, `X-T
 | GET | `/movimentacoes` | Listar, incluindo canceladas |
 | GET | `/movimentacoes/{id}` | Consultar por ID |
 | PATCH | `/movimentacoes/{id}/cancelamento` | Cancelar e estornar; corpo vazio |
+| GET | `/painel` | Consultar indicadores gerais |
+| GET | `/alertas/estoque` | Consultar alertas paginados de reposição |
 
 Demais sucessos retornam 200. Erros: **400** dados/JSON inválidos, **404** recurso inexistente, **409** duplicidade, regra de negócio, exclusão com histórico ou conflito de escrita. Erros de método e conteúdo mantêm 405/415. Não há exposição de stack trace ou SQL.
 
@@ -188,7 +211,7 @@ Erros de validação também incluem `campos`, uma lista de objetos com `campo` 
 
 Importe [MetalStock_API.postman_collection.json](postman/MetalStock_API.postman_collection.json), inicie a aplicação e execute a coleção inteira pelo **Collection Runner**, na ordem. A variável `baseUrl` começa em `http://localhost:8080`.
 
-São 50 requisições e 79 verificações automáticas: CRUD das bases, cinco tipos de movimentação, quatro regras, históricos, cancelamentos, paginação e erros. Cada execução cria códigos/e-mails próprios; o histórico gerado é preservado. Funciona com banco vazio ou com perfil demo. Os cenários financeiros pressupõem o limite padrão de R$ 5.000.
+São 53 requisições e 89 verificações automáticas: CRUD das bases, cinco tipos de movimentação, quatro regras, históricos, cancelamentos, paginação, indicadores, alertas e erros. Cada execução cria códigos/e-mails próprios; o histórico gerado é preservado. Funciona com banco vazio ou com perfil demo. Os cenários financeiros pressupõem o limite padrão de R$ 5.000.
 
 Opcionalmente, com Node.js/npm, execute a mesma coleção pelo Newman:
 
@@ -209,4 +232,4 @@ Em pastas sincronizadas pelo OneDrive, o Maven pode falhar ao limpar `target` po
 
 ## Verificação
 
-A suíte contém 167 testes de persistência, contratos HTTP, CRUD, regras de negócio, concorrência, paginação e portabilidade. A coleção Postman contém 50 requisições e 79 verificações.
+A suíte contém 177 testes de persistência, contratos HTTP, CRUD, regras de negócio, concorrência, paginação, portabilidade, indicadores e alertas. A coleção Postman contém 53 requisições e 89 verificações.

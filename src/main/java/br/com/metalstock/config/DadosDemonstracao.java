@@ -56,7 +56,7 @@ public class DadosDemonstracao implements CommandLineRunner {
                 new BigDecimal("100"), "Galpao A", new BigDecimal("12.50")));
         var parafuso = materiais.criar(new MaterialCriacaoDto("DEMO-PF-001", "Parafuso sextavado M8",
                 null, CategoriaMaterial.COMPONENTE, UnidadeMedida.UNIDADE,
-                new BigDecimal("50"), "Prateleira B", new BigDecimal("0.75")));
+                new BigDecimal("250"), "Prateleira B", new BigDecimal("0.75")));
         var tubo = materiais.criar(new MaterialCriacaoDto("DEMO-TB-001", "Tubo em inspeção",
                 null, CategoriaMaterial.MATERIA_PRIMA, UnidadeMedida.METRO,
                 new BigDecimal("10"), "Area de inspecao", new BigDecimal("25")));

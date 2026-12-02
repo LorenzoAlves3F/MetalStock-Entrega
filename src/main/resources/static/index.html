@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171c22">
+  <meta name="description" content="Controle de materiais, funcionários e movimentações do MetalStock.">
+  <title>MetalStock · Gestão de estoque</title>
+  <link rel="icon" href="./assets/marca.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/app.css">
+  <script type="module" src="./assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <button class="nav-backdrop" aria-label="Fechar menu" id="nav-backdrop" hidden></button>
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <a class="brand" href="#painel"><img src="./assets/marca.svg" alt="" width="38" height="38"><span>MetalStock<small>Gestão de estoque</small></span></a>
+    <div class="nav-label">Área de trabalho</div>
+    <nav id="navegacao">
+      <a href="#painel" data-route="painel"><span data-icon="painel"></span>Visão geral</a>
+      <a href="#materiais" data-route="materiais"><span data-icon="material"></span>Materiais</a>
+      <a href="#funcionarios" data-route="funcionarios"><span data-icon="pessoas"></span>Funcionários</a>
+      <a href="#movimentacoes" data-route="movimentacoes"><span data-icon="movimento"></span>Movimentações</a>
+      <a href="#alertas" data-route="alertas"><span data-icon="sino"></span>Alertas<span class="nav-count" id="nav-alertas" hidden>0</span></a>
+    </nav>
+    <div class="sidebar-bottom"><div class="project-icon">MS</div><div>Inventário metalúrgico<small>Lorenzo e Carlos</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><button class="icon-button mobile-menu" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button><span class="breadcrumb-origin">Área de trabalho <span class="separator">/</span></span><strong id="breadcrumb-atual">Visão geral</strong></div>
+      <div class="topbar-actions"><span id="sincronizacao" class="sync-text" role="status">Conectando…</span><button class="icon-button" id="atualizar" aria-label="Atualizar dados"><span data-icon="atualizar"></span></button><a class="icon-button notification-button" href="#alertas" aria-label="Abrir alertas de estoque"><span data-icon="sino"></span><span id="bell-count" class="bell-count" hidden>0</span></a></div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <div id="page-heading" class="page-heading"></div>
+      <div id="aviso-conexao" class="connection-error" role="alert" hidden></div>
+      <div id="tela" aria-busy="true"><div class="loading-state"><span class="spinner"></span>Carregando seu estoque…</div></div>
+    </main>
+    <footer class="page-footer"><span>MetalStock · Controle de inventário</span><span>Alertas atualizados automaticamente</span></footer>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-titulo">
+    <form id="form-editor">
+      <div class="dialog-header"><div><span class="dialog-eyebrow" id="editor-contexto">Cadastro</span><h2 id="editor-titulo"></h2></div><button type="button" class="icon-button" data-close="editor" aria-label="Fechar formulário"><span data-icon="fechar"></span></button></div>
+      <div class="dialog-body"><div id="editor-erro" class="form-error" role="alert" hidden></div><div id="editor-campos" class="form-grid"></div></div>
+      <div class="dialog-footer"><button type="button" class="button secondary" data-close="editor">Cancelar</button><button type="submit" class="button primary" id="salvar-editor">Salvar</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirmacao" class="small-dialog" aria-labelledby="confirmacao-titulo">
+    <div class="dialog-header"><h2 id="confirmacao-titulo">Confirmar operação</h2><button class="icon-button" data-close="confirmacao" aria-label="Fechar confirmação"><span data-icon="fechar"></span></button></div>
+    <div class="dialog-body"><p id="confirmacao-texto"></p><div id="confirmacao-erro" class="form-error" role="alert" hidden></div></div>
+    <div class="dialog-footer"><button class="button secondary" data-close="confirmacao">Voltar</button><button class="button danger" id="confirmar-operacao">Confirmar</button></div>
+  </dialog>
+  <div class="toast-region" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
